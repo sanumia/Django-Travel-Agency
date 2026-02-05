@@ -1,0 +1,129 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Страны | TravelDream{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
+{% block content %}
+<h1> Страны для путешествий</h1>
+<p><a href="{% url 'core:home' %}"> Главная</a> › Страны</p>
+
+<!-- Search Form -->
+<form method="get">
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr bgcolor="#f0f0f0">
+                <th colspan="2"> Поиск стран</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Поиск</strong></td>
+                <td>
+                    <input type="search" name="search" placeholder="Поиск стран..." value="{{ request.GET.search }}" style="width: 100%; padding: 8px;">
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center;">
+                    <button type="submit" style="background: #007bff; color: white; border: none; padding: 10px 20px; cursor: pointer;"> Найти</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</form>
+
+<hr>
+
+<!-- Countries List -->
+<h2> Список стран</h2>
+{% if countries %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Изображение</th>
+            <th>Название</th>
+            <th>Отели</th>
+            <th>Описание</th>
+            <th>Цена от</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for country in countries %}
+        <tr>
+            <td>
+                {% if country.image %}
+                <img src="{{ country.image.url }}" alt="{{ country.name }}" style="max-width: 100px; height: auto;">
+                {% else %}
+                <div style="width: 100px; height: 80px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #ccc;"></div>
+                {% endif %}
+            </td>
+            <td><strong>{{ country.name }}</strong></td>
+            <td> {{ country.hotel_set.count }} отелей</td>
+            <td>
+                {% if country.description %}
+                {{ country.description|truncatewords:20 }}
+                {% else %}
+                <span style="color: #999;">Нет описания</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if country.min_price %}
+                <strong style="color: #007bff;">от {{ country.min_price }} ₽</strong>
+                {% else %}
+                <span style="color: #999;">-</span>
+                {% endif %}
+            </td>
+            <td><a href="{% url 'core:country_detail' country.pk %}" style="background: #007bff; color: white; text-decoration: none; padding: 5px 10px;"> Подробнее</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <tbody>
+        <tr>
+            <td style="text-align: center; padding: 3rem; color: #666;">
+                <h3> Страны не найдены</h3>
+                <p>Попробуйте изменить параметры поиска</p>
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<!-- Pagination -->
+{% if is_paginated %}
+<hr>
+<h3> Навигация по страницам</h3>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f5f5f5">
+            <th>Навигация</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="text-align: center;">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" style="background: #007bff; color: white; text-decoration: none; padding: 5px 10px; margin-right: 5px;">« Первая</a>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" style="background: #007bff; color: white; text-decoration: none; padding: 5px 10px; margin-right: 5px;">‹ Предыдущая</a>
+                {% endif %}
+
+                <span style="background: #6c757d; color: white; padding: 5px 10px; margin: 0 5px;">
+                    Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" style="background: #007bff; color: white; text-decoration: none; padding: 5px 10px; margin-left: 5px;">Следующая ›</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}" style="background: #007bff; color: white; text-decoration: none; padding: 5px 10px; margin-left: 5px;">Последняя »</a>
+                {% endif %}
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<hr>
+<p><small>Последнее обновление: {% now "d.m.Y H:i" %}</small></p>
+{% endblock %} 

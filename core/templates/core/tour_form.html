@@ -1,0 +1,199 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Редактирование тура{% else %}Создание тура{% endif %} | TravelDream{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
+{% block content %}
+<h1>{% if form.instance.pk %} Редактирование тура{% else %} Создание тура{% endif %}</h1>
+<p><a href="{% url 'core:home' %}"> Главная</a> › <a href="{% url 'core:tour_list' %}"> Туры</a> › {% if form.instance.pk %}Редактирование{% else %}Создание{% endif %}</p>
+<p>{% if form.instance.pk %}Внесите изменения в существующий тур{% else %}Заполните информацию о новом туре{% endif %}</p>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <!-- Основная информация -->
+    <h2> Основная информация</h2>
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr bgcolor="#f0f0f0">
+                <th>Поле</th>
+                <th>Значение</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong> Отель</strong></td>
+                <td>
+                    {{ form.hotel }}
+                    {% if form.hotel.errors %}
+                        <div style="color: #dc3545; font-size: 0.9rem; margin-top: 0.25rem;">
+                             {% for error in form.hotel.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td><strong> Дата вылета</strong></td>
+                <td>
+                    {{ form.departure_date }}
+                    {% if form.departure_date.errors %}
+                        <div style="color: #dc3545; font-size: 0.9rem; margin-top: 0.25rem;">
+                             {% for error in form.departure_date.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td><strong> Длительность (недели)</strong></td>
+                <td>
+                    {{ form.duration_weeks }}
+                    {% if form.duration_weeks.errors %}
+                        <div style="color: #dc3545; font-size: 0.9rem; margin-top: 0.25rem;">
+                             {% for error in form.duration_weeks.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td><strong> Максимум участников</strong></td>
+                <td>
+                    {{ form.max_participants }}
+                    {% if form.max_participants.errors %}
+                        <div style="color: #dc3545; font-size: 0.9rem; margin-top: 0.25rem;">
+                             {% for error in form.max_participants.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <!-- Детали тура -->
+    <h2> Детали тура</h2>
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr bgcolor="#f0f0f0">
+                <th>Поле</th>
+                <th>Значение</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong> Тип питания</strong></td>
+                <td>
+                    {{ form.meal_type }}
+                    {% if form.meal_type.errors %}
+                        <div style="color: #dc3545; font-size: 0.9rem; margin-top: 0.25rem;">
+                             {% for error in form.meal_type.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td><strong> Тип номера</strong></td>
+                <td>
+                    {{ form.room_type }}
+                    {% if form.room_type.errors %}
+                        <div style="color: #dc3545; font-size: 0.9rem; margin-top: 0.25rem;">
+                             {% for error in form.room_type.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td><strong> Описание</strong></td>
+                <td>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div style="color: #dc3545; font-size: 0.9rem; margin-top: 0.25rem;">
+                             {% for error in form.description.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <!-- Цена и статус -->
+    <h2> Цена и статус</h2>
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr bgcolor="#f0f0f0">
+                <th>Поле</th>
+                <th>Значение</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong> Общая стоимость</strong></td>
+                <td>
+                    {{ form.total_price }}
+                    {% if form.total_price.errors %}
+                        <div style="color: #dc3545; font-size: 0.9rem; margin-top: 0.25rem;">
+                             {% for error in form.total_price.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td><strong> Доступные места</strong></td>
+                <td>
+                    {{ form.available_places }}
+                    {% if form.available_places.errors %}
+                        <div style="color: #dc3545; font-size: 0.9rem; margin-top: 0.25rem;">
+                             {% for error in form.available_places.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td><strong> Активный тур</strong></td>
+                <td>
+                    {{ form.is_active }}
+                    <label for="{{ form.is_active.id_for_label }}" style="margin-left: 5px;">Активный тур</label>
+                    {% if form.is_active.errors %}
+                        <div style="color: #dc3545; font-size: 0.9rem; margin-top: 0.25rem;">
+                             {% for error in form.is_active.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <!-- Actions -->
+    <h2> Действия</h2>
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr bgcolor="#f5f5f5">
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="text-align: center;">
+                    <button type="submit" style="background: #28a745; color: white; border: none; padding: 15px 30px; font-size: 1.1em; cursor: pointer; margin-right: 10px;">
+                        {% if form.instance.pk %}
+                             Сохранить изменения
+                        {% else %}
+                             Создать тур
+                        {% endif %}
+                    </button>
+                    <a href="{% url 'core:tour_list' %}" style="background: #6c757d; color: white; text-decoration: none; padding: 15px 30px; font-size: 1.1em; display: inline-block;"> Отмена</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</form>
+
+<hr>
+<p><small>Последнее обновление: {% now "d.m.Y H:i" %}</small></p>
+{% endblock %} 

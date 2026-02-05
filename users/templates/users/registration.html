@@ -1,0 +1,112 @@
+{% extends 'users/base.html' %}
+{% block content %}
+<h1>📝 Регистрация</h1>
+<p>Создайте новый аккаунт для доступа к персональным услугам</p>
+
+{% if form.errors %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%" style="margin-bottom: 20px;">
+    <tbody>
+        <tr bgcolor="#fff3cd">
+            <td>
+                {{ form.errors }}
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<form action="{% url 'users:registration' %}" method="post">
+    {% csrf_token %}
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr bgcolor="#f0f0f0">
+                <th colspan="2">👤 Личная информация</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Имя</strong></td>
+                <td>{{ form.first_name }}</td>
+            </tr>
+            <tr>
+                <td><strong>Фамилия</strong></td>
+                <td>{{ form.last_name }}</td>
+            </tr>
+            <tr>
+                <td><strong>Телефон</strong></td>
+                <td>{{ form.phone_number }}<br><small>Формат: +375 (29) XXX-XX-XX</small></td>
+            </tr>
+            <tr>
+                <td><strong>Дата рождения</strong></td>
+                <td>{{ form.birth_date }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr bgcolor="#f0f0f0">
+                <th colspan="2">🔐 Данные для входа</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Имя пользователя</strong></td>
+                <td>{{ form.username }}</td>
+            </tr>
+            <tr>
+                <td><strong>Email</strong></td>
+                <td>{{ form.email }}</td>
+            </tr>
+            <tr>
+                <td><strong>Пароль</strong></td>
+                <td>{{ form.password1 }}</td>
+            </tr>
+            <tr>
+                <td><strong>Подтверждение пароля</strong></td>
+                <td>{{ form.password2 }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr bgcolor="#f5f5f5">
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="text-align: center;">
+                    <input type="submit" value="Создать аккаунт" style="background: #007bff; color: white; border: none; padding: 10px 20px; cursor: pointer; font-size: 1.1em;">
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</form>
+
+<hr>
+
+<h2>🔐 Уже есть аккаунт?</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f5f5f5">
+            <th>Авторизация</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="text-align: center;">
+                <a href="{% url 'users:login' %}" style="background: #28a745; color: white; text-decoration: none; padding: 10px 20px; display: inline-block;">Уже есть аккаунт? Авторизоваться</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+<p><small>Последнее обновление: {% now "d.m.Y H:i" %}</small></p>
+{% endblock %}

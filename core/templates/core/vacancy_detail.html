@@ -1,0 +1,157 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ vacancy.title }} | TravelDream{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
+{% block content %}
+<h1> {{ vacancy.title }}</h1>
+<p><a href="{% url 'core:home' %}"> Главная</a> › <a href="{% url 'core:vacancy_list' %}"> Вакансии</a> › {{ vacancy.title }}</p>
+
+<!-- Vacancy Info -->
+<h2> Информация о вакансии</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Параметр</th>
+            <th>Значение</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Должность</strong></td>
+            <td><strong>{{ vacancy.title }}</strong></td>
+        </tr>
+        <tr>
+            <td><strong>Отдел</strong></td>
+            <td>
+                <span style="background: #007bff; color: white; padding: 2px 6px; font-size: 0.8rem;">{{ vacancy.get_department_display }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Тип работы</strong></td>
+            <td>
+                <span style="background: #6c757d; color: white; padding: 2px 6px; font-size: 0.8rem;">{{ vacancy.get_job_type_display }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Опыт работы</strong></td>
+            <td>
+                <span style="background: #17a2b8; color: white; padding: 2px 6px; font-size: 0.8rem;">{{ vacancy.experience_required }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Зарплата</strong></td>
+            <td>
+                {% if vacancy.salary %}
+                <span style="background: #28a745; color: white; padding: 2px 6px; font-size: 0.8rem;"><strong>{{ vacancy.salary }}</strong></span>
+                {% else %}
+                <span style="color: #666;">По договоренности</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Статус</strong></td>
+            <td>
+                <span style="background: {% if vacancy.is_active %}#28a745{% else %}#6c757d{% endif %}; color: white; padding: 2px 6px; font-size: 0.8rem;">
+                    {% if vacancy.is_active %}Активна{% else %}Закрыта{% endif %}
+                </span>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Description -->
+<h2> Описание вакансии</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Описание</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="font-size: 1.1rem; line-height: 1.6;">{{ vacancy.description }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Responsibilities -->
+<h2> Обязанности</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Обязанности</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="font-size: 1.1rem; line-height: 1.6;">{{ vacancy.responsibilities }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Requirements -->
+<h2> Требования</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Требования</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="font-size: 1.1rem; line-height: 1.6;">{{ vacancy.requirements }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Conditions -->
+<h2> Условия работы</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Условия работы</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="font-size: 1.1rem; line-height: 1.6;">{{ vacancy.conditions }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Application -->
+<h2> Откликнуться на вакансию</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f5f5f5">
+            <th>Как откликнуться</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <p><strong>Отправьте свое резюме на почту:</strong> <strong style="color: #007bff;">hr@traveldream.ru</strong></p>
+                <p><strong>Тема письма:</strong> "Отклик на вакансию {{ vacancy.title }}"</p>
+                <p style="text-align: center; margin-top: 1rem;">
+                    <a href="mailto:hr@traveldream.ru" style="background: #28a745; color: white; text-decoration: none; padding: 15px 30px; font-size: 1.1em; display: inline-block;"> Отправить резюме</a>
+                </p>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+<p><small>Последнее обновление: {% now "d.m.Y H:i" %}</small></p>
+{% endblock %}

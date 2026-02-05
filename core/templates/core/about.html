@@ -1,0 +1,363 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}О нашем турагенстве | TravelDream{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
+{% block content %}
+<h1>О нашем турагенстве</h1>
+<p>15 лет создаём незабываемые путешествия</p>
+
+    {% if agency and agency.logo %}
+    <div style="text-align:center;margin:30px 0; position:relative;">
+        <div style="position:relative; display:inline-block;">
+            <img src="{{ agency.logo.url }}" alt="Логотип" 
+                 style="height:120px; 
+                        transform: rotate(-5deg) scale(1.1) perspective(1000px) rotateY(10deg); 
+                        transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                        filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2)) brightness(1.1) contrast(1.1);
+                        border-radius: 20px;
+                        background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(240,248,255,0.9) 100%);
+                        padding: 15px;
+                        box-shadow: 0 15px 35px rgba(0,123,255,0.2), inset 0 1px 0 rgba(255,255,255,0.8);"
+                 onmouseover="this.style.transform='rotate(0deg) scale(1.2) perspective(1000px) rotateY(0deg)'; this.style.filter='drop-shadow(0 15px 30px rgba(0,0,0,0.3)) brightness(1.2) contrast(1.2)';"
+                 onmouseout="this.style.transform='rotate(-5deg) scale(1.1) perspective(1000px) rotateY(10deg)'; this.style.filter='drop-shadow(0 10px 20px rgba(0,0,0,0.2)) brightness(1.1) contrast(1.1)';">
+            
+            <!-- Декоративные элементы вокруг логотипа -->
+            <div style="position:absolute; top:-10px; left:-10px; width:20px; height:20px; background:radial-gradient(circle, #007bff 0%, transparent 70%); border-radius:50%; animation:pulse 2s infinite;"></div>
+            <div style="position:absolute; top:-5px; right:-15px; width:15px; height:15px; background:radial-gradient(circle, #28a745 0%, transparent 70%); border-radius:50%; animation:pulse 2s infinite 0.5s;"></div>
+            <div style="position:absolute; bottom:-8px; left:-5px; width:12px; height:12px; background:radial-gradient(circle, #ffc107 0%, transparent 70%); border-radius:50%; animation:pulse 2s infinite 1s;"></div>
+            <div style="position:absolute; bottom:-12px; right:-8px; width:18px; height:18px; background:radial-gradient(circle, #dc3545 0%, transparent 70%); border-radius:50%; animation:pulse 2s infinite 1.5s;"></div>
+        </div>
+        
+        <style>
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); opacity: 0.7; }
+                50% { transform: scale(1.2); opacity: 1; }
+            }
+        </style>
+    </div>
+    {% endif %}
+
+    <iframe width="560" height="315" src="https://www.youtube.com/embed/Xj4E0Zry6K4?si=K3ISLfKf21JKSAml" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <section>
+        <h2>О нашей компании</h2>
+        <p>Добро пожаловать в турагентство <abbr title="Туристическое агентство">ТА</abbr> "Вокруг света"! Мы являемся ведущим поставщиком туристических услуг на рынке с <time datetime="2005">2005 года</time>.</p>
+        <p>Наша миссия — делать путешествия доступными, комфортными и незабываемыми для каждого клиента.</p>
+    </section>
+
+    <section>
+        <h2>Наши услуги</h2>
+        <dl>
+            <dt><strong>PIT (Package Inclusive Tour)</strong></dt>
+            <dd>Полный пакетный тур, включающий перелет, проживание, питание и трансферы</dd>
+            
+            <dt><strong>FIT (Foreign Independent Tour)</strong></dt>
+            <dd>Индивидуальный тур, разработанный согласно персональным предпочтениям клиента</dd>
+            
+            <dt><strong>ALL (All Inclusive)</strong></dt>
+            <dd>Система обслуживания в отелях, включающая питание, напитки и дополнительные услуги</dd>
+        </dl>
+    </section>
+
+    <section class="quote" lang="ru">
+        <h2>Почему выбирают нас</h2>
+        <blockquote>
+            "Путешествовать — значит жить полной жизнью. Один раз увидеть значит больше, чем сто раз услышать."
+            <cite>— Ханс Кристиан Андерсен</cite>
+        </blockquote>
+        <p>Мы предлагаем только проверенные направления и отели, сотрудничаем с надежными туроператорами и всегда предоставляем полную информацию о туре.</p>
+    </section>
+
+    <section>
+        <h2>Специальное предложение</h2>
+        <div>
+            Акция действует до <time datetime="2023-12-31T23:59"><strong>31 декабря 2023 года, 23:59</strong></time>
+        </div>
+        <p>При бронировании тура до указанной даты вы получаете <strong>скидку 15%</strong> на любую экскурсию в выбранной стране.</p>
+    </section>
+
+    <section>
+        <h2>Поэзия путешествий</h2>
+        <div>
+            <p>Открой для себя дальние страны,<br>
+            Где солнце ласкает лазурные глади.<br>
+            Позволь мечте увести в океаны,<br>
+            Где счастье находят в безлюдном сафари.</p>
+        </div>
+        <p>Это четверостишие отражает наше отношение к путешествиям — как к возможности открыть не только новые места, но и себя.</p>
+    </section>
+<!-- Company Information -->
+<h2>Наша история</h2>
+{% if agency %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th colspan="2">О компании {{ agency.agency_name }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Название</strong></td>
+            <td><strong>{{ agency.agency_name }}</strong></td>
+        </tr>
+        <tr>
+            <td><strong>Юридическое название</strong></td>
+            <td>{{ agency.legal_name }}</td>
+        </tr>
+        <tr>
+            <td><strong>ИНН</strong></td>
+            <td>{{ agency.tax_id }}</td>
+        </tr>
+        <tr>
+            <td><strong>ОГРН</strong></td>
+            <td>{{ agency.registration_number }}</td>
+        </tr>
+        <tr>
+            <td><strong>Директор</strong></td>
+            <td>{{ agency.director_name }}</td>
+        </tr>
+        <tr>
+            <td><strong>Лицензия</strong></td>
+            <td>{{ agency.license_number }} (выдана {{ agency.license_issued_by }})</td>
+        </tr>
+        <tr>
+            <td><strong>Дата выдачи лицензии</strong></td>
+            <td>{{ agency.license_issue_date|date:"d.m.Y" }}</td>
+        </tr>
+    </tbody>
+</table>
+{% else %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th colspan="2">О компании TravelDream</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Название</strong></td>
+            <td><strong>TravelDream</strong></td>
+        </tr>
+        <tr>
+            <td><strong>Основание</strong></td>
+            <td>2008 год</td>
+        </tr>
+        <tr>
+            <td><strong>Описание</strong></td>
+            <td>Команда профессиональных путешественников</td>
+        </tr>
+        <tr>
+            <td><strong>Начало деятельности</strong></td>
+            <td>Небольшие групповые туры по Европе</td>
+        </tr>
+        <tr>
+            <td><strong>Сегодня</strong></td>
+            <td>Более 500 направлений по всему миру</td>
+        </tr>
+        <tr>
+            <td><strong>Клиенты</strong></td>
+            <td>Более 50,000 клиентов за годы работы</td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<hr>
+
+<!-- Statistics -->
+<h2>Наша статистика</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Показатель</th>
+            <th>Значение</th>
+            <th>Описание</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Страны</td>
+            <td><strong style="color: #007bff; font-size: 1.2em;">50+</strong></td>
+            <td>Направления по всему миру</td>
+        </tr>
+        <tr>
+            <td>Клиенты</td>
+            <td><strong style="color: #007bff; font-size: 1.2em;">50,000+</strong></td>
+            <td>Довольных путешественников</td>
+        </tr>
+        <tr>
+            <td>Отели</td>
+            <td><strong style="color: #007bff; font-size: 1.2em;">500+</strong></td>
+            <td>Проверенных партнеров</td>
+        </tr>
+        <tr>
+            <td>Туры</td>
+            <td><strong style="color: #007bff; font-size: 1.2em;">1000+</strong></td>
+            <td>Успешно организованных поездок</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Certificate Link -->
+<h2>Сертификаты и лицензии</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Документы</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="text-align: center;">
+                <a href="{% url 'core:certificate' %}" style="background: #007bff; color: white; text-decoration: none; padding: 10px 20px; display: inline-block;">Сертификат агентства</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Advantages -->
+<h2>Почему выбирают нас</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Преимущество</th>
+            <th>Описание</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Безопасность</strong></td>
+            <td>Все отели проходят строгий отбор. Мы работаем только с проверенными перевозчиками и страховыми компаниями.</td>
+        </tr>
+        <tr>
+            <td><strong>Лучшие цены</strong></td>
+            <td>Прямые контракты с отелями и авиакомпаниями позволяют предлагать вам самые выгодные условия.</td>
+        </tr>
+        <tr>
+            <td><strong>Поддержка 24/7</strong></td>
+            <td>Наша служба поддержки всегда на связи, чтобы помочь в любой ситуации во время вашего путешествия.</td>
+        </tr>
+        <tr>
+            <td><strong>Индивидуальный подход</strong></td>
+            <td>Каждый тур разрабатывается с учетом ваших пожеланий и предпочтений.</td>
+        </tr>
+        <tr>
+            <td><strong>Полный пакет услуг</strong></td>
+            <td>От бронирования до возвращения домой - мы заботимся о всех деталях вашего путешествия.</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Team -->
+<h2>Наша команда</h2>
+{% if employees %}
+<div style="display:flex; flex-wrap:wrap; gap:16px;">
+    {% for employee in employees %}
+    <div style="flex:1 1 260px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px; display:flex; gap:12px; align-items:flex-start;">
+        {% if employee.photo %}
+        <img src="{{ employee.photo.url }}" alt="{{ employee.name }}" style="width:88px; height:88px; object-fit:cover; border-radius:10px;">
+        {% else %}
+        <div style="width:88px; height:88px; background:#f8f9fa; display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#ccc; border-radius:10px;">Фото</div>
+        {% endif %}
+        <div>
+            <div class="caps"><strong>{{ employee.name }}</strong></div>
+            <div style="color:#007bff; font-weight:600;">{{ employee.position }}</div>
+            <p class="narrow lead" style="margin:.25rem 0 0;">{{ employee.description }}</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <h3>Наша команда</h3>
+    <p><strong>Профессионалы</strong></p>
+    <p>Мы - команда опытных специалистов, готовых помочь вам организовать идеальное путешествие.</p>
+</div>
+{% endif %}
+
+<hr>
+
+<!-- Contact Information -->
+<h2>Свяжитесь с нами</h2>
+{% if agency %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Контакт</th>
+            <th>Информация</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Телефон</strong></td>
+            <td>{{ agency.phone_number }}</td>
+        </tr>
+        <tr>
+            <td><strong>Email</strong></td>
+            <td>{{ agency.email }}</td>
+        </tr>
+        <tr>
+            <td><strong>Адрес</strong></td>
+            <td>{{ agency.address }}</td>
+        </tr>
+        <tr>
+            <td><strong>Банк</strong></td>
+            <td>{{ agency.bank_name }}</td>
+        </tr>
+        <tr>
+            <td><strong>Расчетный счет</strong></td>
+            <td>{{ agency.bank_account_number }}</td>
+        </tr>
+        <tr>
+            <td><strong>БИК</strong></td>
+            <td>{{ agency.bic }}</td>
+        </tr>
+    </tbody>
+</table>
+{% else %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Контакт</th>
+            <th>Информация</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Телефон</strong></td>
+            <td>+375 44 323-23-23</td>
+        </tr>
+        <tr>
+            <td><strong>Email</strong></td>
+            <td>info@traveldream.ru</td>
+        </tr>
+        <tr>
+            <td><strong>Адрес</strong></td>
+            <td>г. Минск, ул. Городецкая, 123</td>
+        </tr>
+        <tr>
+            <td><strong>Режим работы</strong></td>
+            <td>
+                Пн-Пт: 9:00-18:00<br>
+                Сб: 10:00-16:00
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Веб-сайт</strong></td>
+            <td>www.traveldream.ru</td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<hr>
+<p><small>Последнее обновление: {% now "d.m.Y H:i" %}</small></p>
+{% endblock %}

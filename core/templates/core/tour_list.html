@@ -1,0 +1,159 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Туры | TravelDream{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
+{% block content %}
+<h1> Каталог туров</h1>
+<p>Найдите идеальный тур для вашего отпуска</p>
+
+<!-- Search and Filter Section -->
+<form method="get">
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr bgcolor="#f0f0f0">
+                <th colspan="2"> Поиск и фильтры</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Поиск</strong></td>
+                <td><input type="text" name="search" value="{{ current_search.search }}" placeholder="Страна или отель..." style="width: 100%; padding: 8px;"></td>
+            </tr>
+            <tr>
+                <td><strong>Страна</strong></td>
+                <td>
+                    <select name="country" style="width: 100%; padding: 8px;">
+                        <option value="">Все страны</option>
+                        {% for country in countries %}
+                        <option value="{{ country.id }}" {% if current_search.country|stringformat:"s" == country.id|stringformat:"s" %}selected{% endif %}>
+                            {{ country.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Дата вылета</strong></td>
+                <td><input type="date" name="departure_date" value="{{ current_search.departure_date }}" min="{% now 'Y-m-d' %}" style="width: 100%; padding: 8px;"></td>
+            </tr>
+            <tr>
+                <td><strong>Сортировка</strong></td>
+                <td>
+                    <select name="sort" style="width: 100%; padding: 8px;">
+                        <option value="departure_date" {% if current_search.sort == 'departure_date' %}selected{% endif %}>По дате вылета</option>
+                        <option value="price_asc" {% if current_search.sort == 'price_asc' %}selected{% endif %}>Цена ↑</option>
+                        <option value="price_desc" {% if current_search.sort == 'price_desc' %}selected{% endif %}>Цена ↓</option>
+                        <option value="duration" {% if current_search.sort == 'duration' %}selected{% endif %}>По длительности</option>
+                        <option value="country" {% if current_search.sort == 'country' %}selected{% endif %}>По стране</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center;">
+                    <button type="submit" style="background: #007bff; color: white; border: none; padding: 10px 20px; margin-right: 10px; cursor: pointer;"> Найти туры</button>
+                    <a href="{% url 'core:tour_list' %}" style="background: #6c757d; color: white; text-decoration: none; padding: 10px 20px;"> Сбросить</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</form>
+
+<hr>
+
+<!-- Popular Countries Section -->
+{% if page_obj.number == 1 and popular_countries %}
+<h2> Популярные направления</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Страна</th>
+            <th>Цена от</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for country in popular_countries %}
+        <tr>
+            <td><strong>{{ country.name }}</strong></td>
+            <td>{% if country.min_price %}{{ country.min_price }} ₽{% else %}—{% endif %}</td>
+            <td><a href="?country={{ country.id }}" style="background: #007bff; color: white; text-decoration: none; padding: 5px 10px;">Выбрать</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<hr>
+{% endif %}
+
+<!-- Tours Grid -->
+<h2> Найденные туры</h2>
+{% if tours %}
+<div class="catalog-grid">
+    {% for tour in tours %}
+    <article class="card">
+        {% if tour.hotel.image %}
+        <img src="{{ tour.hotel.image.url }}" alt="{{ tour.hotel.name }}">
+        {% else %}
+        <img src="{% static 'images/default-hotel.jpg' %}" alt="Default hotel image">
+        {% endif %}
+        <h3>{{ tour.hotel.name }}</h3>
+        <div class="caps" style="color:#64748b;">{{ tour.hotel.country.name }}</div>
+        <p class="lead">Вылет {{ tour.departure_date|date:"d.m.Y" }} • {{ tour.duration_weeks }} нед.</p>
+        <p><strong style="color: var(--accent);">{{ tour.total_price }} BYN</strong></p>
+        <div style="display:flex; gap:8px;">
+            <a class="btn" href="{% url 'core:tour_detail' tour.id %}">Подробнее</a>
+            <a class="btn" style="background:#28a745;" href="{% url 'core:basket_add' tour.id %}">В корзину</a>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <tbody>
+        <tr>
+            <td style="text-align: center; padding: 3rem; color: #666;">
+                <h3>Туры не найдены</h3>
+                <p>Попробуйте изменить параметры поиска</p>
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<!-- Pagination -->
+{% if is_paginated %}
+<hr>
+<h3> Навигация по страницам</h3>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f5f5f5">
+            <th>Навигация</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="text-align: center;">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1{% if current_search.search %}&search={{ current_search.search }}{% endif %}{% if current_search.country %}&country={{ current_search.country }}{% endif %}{% if current_search.departure_date %}&departure_date={{ current_search.departure_date }}{% endif %}{% if current_search.sort %}&sort={{ current_search.sort }}{% endif %}" style="background: #007bff; color: white; text-decoration: none; padding: 5px 10px; margin-right: 5px;">« Первая</a>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if current_search.search %}&search={{ current_search.search }}{% endif %}{% if current_search.country %}&country={{ current_search.country }}{% endif %}{% if current_search.departure_date %}&departure_date={{ current_search.departure_date }}{% endif %}{% if current_search.sort %}&sort={{ current_search.sort }}{% endif %}" style="background: #007bff; color: white; text-decoration: none; padding: 5px 10px; margin-right: 5px;">‹ Предыдущая</a>
+                {% endif %}
+
+                <span style="background: #6c757d; color: white; padding: 5px 10px; margin: 0 5px;">
+                    Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if current_search.search %}&search={{ current_search.search }}{% endif %}{% if current_search.country %}&country={{ current_search.country }}{% endif %}{% if current_search.departure_date %}&departure_date={{ current_search.departure_date }}{% endif %}{% if current_search.sort %}&sort={{ current_search.sort }}{% endif %}" style="background: #007bff; color: white; text-decoration: none; padding: 5px 10px; margin-left: 5px;">Следующая ›</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}{% if current_search.search %}&search={{ current_search.search }}{% endif %}{% if current_search.country %}&country={{ current_search.country }}{% endif %}{% if current_search.departure_date %}&departure_date={{ current_search.departure_date }}{% endif %}{% if current_search.sort %}&sort={{ current_search.sort }}{% endif %}" style="background: #007bff; color: white; text-decoration: none; padding: 5px 10px; margin-left: 5px;">Последняя »</a>
+                {% endif %}
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<hr>
+<p><small>Последнее обновление: {% now "d.m.Y H:i" %}</small></p>
+{% endblock %} 

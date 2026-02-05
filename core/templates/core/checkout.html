@@ -1,0 +1,132 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Оформление заказа - TravelDream{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
+{% block content %}
+<h1> Оформление заказа</h1>
+<p><a href="{% url 'core:home' %}"> Главная</a> › <a href="{% url 'core:basket_detail' %}"> Корзина</a> › Оформление заказа</p>
+
+{% if baskets %}
+<!-- Order Items -->
+<h2> Ваши туры</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Тур</th>
+            <th>Страна</th>
+            <th>Даты</th>
+            <th>Количество</th>
+            <th>Цена</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for basket in baskets %}
+        <tr>
+            <td><strong>{{ basket.tour.hotel.name }}</strong></td>
+            <td> {{ basket.tour.hotel.country.name }}</td>
+            <td>
+                 {{ basket.tour.departure_date|date:"d.m.Y" }} - {{ basket.tour.return_date|date:"d.m.Y" }}
+            </td>
+            <td> {{ basket.quantity }}</td>
+            <td><strong style="color: #007bff; font-size: 1.1em;">{{ basket.sum }} руб.</strong></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Order Summary -->
+<h2> Итого заказа</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Параметр</th>
+            <th>Значение</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Количество туров</strong></td>
+            <td><strong style="color: #007bff;">{{ baskets.total_quantity }}</strong></td>
+        </tr>
+        <tr>
+            <td><strong>Общая сумма</strong></td>
+            <td><strong style="color: #007bff; font-size: 1.2em;">{{ baskets.total_sum }} руб.</strong></td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Order Confirmation -->
+<h2> Подтверждение заказа</h2>
+<form method="post">
+    {% csrf_token %}
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr bgcolor="#f5f5f5">
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="text-align: center;">
+                    <button type="submit" style="background: #28a745; color: white; border: none; padding: 15px 30px; font-size: 1.1em; cursor: pointer;"> Подтвердить заказ</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</form>
+
+<hr>
+
+<!-- Important Information -->
+<h2> Важная информация</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Информация</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <ul style="margin: 0; padding-left: 20px;">
+                    <li>После подтверждения заказа с вами свяжется наш менеджер</li>
+                    <li>Оплата производится после подтверждения заказа</li>
+                    <li>Возможна оплата онлайн или в офисе</li>
+                    <li>Все туры застрахованы</li>
+                    <li>Возможна отмена заказа за 24 часа до отправления</li>
+                </ul>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+{% else %}
+<!-- Empty Cart -->
+<h2> Ваша корзина пуста</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Состояние корзины</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="text-align: center; padding: 3rem; color: #666;">
+                <h3> Ваша корзина пуста</h3>
+                <p>Для оформления заказа добавьте туры в корзину.</p>
+                <a href="{% url 'core:tour_list' %}" style="background: #007bff; color: white; text-decoration: none; padding: 10px 20px; display: inline-block; margin-top: 1rem;"> Перейти к выбору туров</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<hr>
+<p><small>Последнее обновление: {% now "d.m.Y H:i" %}</small></p>
+{% endblock %} 

@@ -1,0 +1,125 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Акции и скидки | TravelDream{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
+{% block content %}
+<h1> Акции и скидки</h1>
+<p><a href="{% url 'core:home' %}"> Главная</a> › Акции и скидки</p>
+
+<!-- Status Filters -->
+<h2> Фильтр по статусу</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Статус</th>
+            <th>Ссылка</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Все акции</strong></td>
+            <td><a href="{% url 'core:discounts' %}" style="background: {% if not request.GET.status %}#007bff{% else %}#6c757d{% endif %}; color: white; text-decoration: none; padding: 5px 10px;">{% if not request.GET.status %} {% endif %}Показать все</a></td>
+        </tr>
+        <tr>
+            <td><strong>Активные</strong></td>
+            <td><a href="?status=active" style="background: {% if request.GET.status == 'active' %}#007bff{% else %}#6c757d{% endif %}; color: white; text-decoration: none; padding: 5px 10px;">{% if request.GET.status == 'active' %} {% endif %}Фильтр</a></td>
+        </tr>
+        <tr>
+            <td><strong>Архив</strong></td>
+            <td><a href="?status=archived" style="background: {% if request.GET.status == 'archived' %}#007bff{% else %}#6c757d{% endif %}; color: white; text-decoration: none; padding: 5px 10px;">{% if request.GET.status == 'archived' %} {% endif %}Фильтр</a></td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Promo Codes List -->
+<h2> Список промокодов</h2>
+{% if promos %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Изображение</th>
+            <th>Код</th>
+            <th>Статус</th>
+            <th>Скидка</th>
+            <th>Описание</th>
+            <th>Минимальная сумма</th>
+            <th>Действует до</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for promo in promos %}
+        <tr>
+            <td>
+                {% if promo.image %}
+                <img src="{{ promo.image.url }}" alt="{{ promo.code }}" style="max-width: 100px; height: auto;">
+                {% else %}
+                <div style="width: 100px; height: 80px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #007bff;"></div>
+                {% endif %}
+            </td>
+            <td><strong style="font-size: 1.1em;">{{ promo.code }}</strong></td>
+            <td>
+                <span style="background: {% if promo.is_active %}#28a745{% else %}#6c757d{% endif %}; color: white; padding: 2px 6px; font-size: 0.8rem;">
+                    {{ promo.get_status_display }}
+                </span>
+            </td>
+            <td><strong style="color: #007bff;">{{ promo.get_discount_display }}</strong></td>
+            <td>{{ promo.description|truncatewords:20 }}</td>
+            <td>
+                {% if promo.min_order_amount %}
+                {{ promo.min_order_amount }} руб.
+                {% else %}
+                <span style="color: #999;">-</span>
+                {% endif %}
+            </td>
+            <td>{{ promo.end_date|date:"d.m.Y" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <tbody>
+        <tr>
+            <td style="text-align: center; padding: 3rem; color: #666;">
+                <h3> Активные промокоды не найдены</h3>
+                <p>Попробуйте изменить параметры поиска</p>
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<hr>
+
+<!-- Additional Information -->
+<h2> Как использовать промокоды</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Информация</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <ul style="margin: 0; padding-left: 20px;">
+                    <li>Скопируйте код промокода при оформлении заказа</li>
+                    <li>Введите код в поле "Промокод" на странице оформления</li>
+                    <li>Скидка будет автоматически применена к заказу</li>
+                    <li>Один промокод можно использовать только один раз</li>
+                    <li>Промокоды не суммируются с другими скидками</li>
+                    <li>Срок действия промокодов ограничен</li>
+                </ul>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+<p><small>Последнее обновление: {% now "d.m.Y H:i" %}</small></p>
+{% endblock %}

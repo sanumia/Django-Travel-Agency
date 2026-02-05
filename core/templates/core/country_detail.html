@@ -1,0 +1,220 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ country.name }} - TravelDream{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
+{% block content %}
+<h1> {{ country.name }}</h1>
+<p><a href="{% url 'core:home' %}"> Главная</a> › <a href="{% url 'core:country_list' %}"> Страны</a> › {{ country.name }}</p>
+
+<!-- Country Information -->
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th colspan="2">Информация о стране</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Изображение</strong></td>
+            <td>
+                {% if country.image %}
+                <img src="{{ country.image.url }}" alt="{{ country.name }}" style="max-width: 300px; height: auto;">
+                {% else %}
+                <div style="width: 300px; height: 200px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #ccc;"></div>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Название</strong></td>
+            <td><strong>{{ country.name }}</strong></td>
+        </tr>
+        <tr>
+            <td><strong>Описание</strong></td>
+            <td>
+                {% if country.description %}
+                {{ country.description }}
+                {% else %}
+                <span style="color: #999;">Описание не указано</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Климат</strong></td>
+            <td>
+                 <strong>Зимой:</strong> {{ country.winter_climate }}<br>
+                 <strong>Летом:</strong> {{ country.summer_climate }}
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Weather Information -->
+<h2> Текущая погода</h2>
+{% with weather=country.get_current_weather %}
+{% if weather %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th colspan="2">Погодные условия</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Температура</strong></td>
+            <td><strong style="font-size: 1.5em; color: #007bff;">{{ weather.temp }}°C</strong></td>
+        </tr>
+        <tr>
+            <td><strong>Описание</strong></td>
+            <td>{{ weather.description|capfirst }}</td>
+        </tr>
+        <tr>
+            <td><strong>Ощущается как</strong></td>
+            <td>{{ weather.feels_like }}°C</td>
+        </tr>
+        <tr>
+            <td><strong>Влажность</strong></td>
+            <td> {{ weather.humidity }}%</td>
+        </tr>
+        <tr>
+            <td><strong>Ветер</strong></td>
+            <td> {{ weather.wind_speed }} м/с</td>
+        </tr>
+        <tr>
+            <td><strong>Обновлено</strong></td>
+            <td> {{ weather.last_updated|date:"d.m.Y H:i" }}</td>
+        </tr>
+    </tbody>
+</table>
+{% else %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <tbody>
+        <tr>
+            <td style="text-align: center; padding: 2rem; color: #666;">
+                <p>Информация о погоде недоступна</p>
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+{% endwith %}
+
+<hr>
+
+<!-- Statistics -->
+<h2> Статистика</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Показатель</th>
+            <th>Значение</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong> Отелей</strong></td>
+            <td><strong style="color: #007bff;">{{ hotels|length }}</strong></td>
+        </tr>
+        <tr>
+            <td><strong> Туров</strong></td>
+            <td><strong style="color: #007bff;">{{ tours|length }}</strong></td>
+        </tr>
+        {% if country.min_price %}
+        <tr>
+            <td><strong> Цены от</strong></td>
+            <td><strong style="color: #007bff;">{{ country.min_price }} ₽</strong></td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Hotels -->
+<h2> Отели в {{ country.name }}</h2>
+{% if hotels %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Изображение</th>
+            <th>Название</th>
+            <th>Адрес</th>
+            <th>Звезды</th>
+            <th>Описание</th>
+            <th>Цена за день</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for hotel in hotels %}
+        <tr>
+            <td>
+                {% if hotel.image %}
+                <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}" style="max-width: 100px; height: auto;">
+                {% else %}
+                <img src="{% static 'images/default-hotel.jpg' %}" alt="Default hotel image" style="max-width: 100px; height: auto;">
+                {% endif %}
+            </td>
+            <td><strong>{{ hotel.name }}</strong></td>
+            <td> {{ hotel.address|default:"Адрес не указан" }}</td>
+            <td>
+                {% for i in "12345"|make_list %}
+                    {% if forloop.counter <= hotel.stars %}
+                        <span style="color: #ffc107;"></span>
+                    {% else %}
+                        <span style="color: #ddd;"></span>
+                    {% endif %}
+                {% endfor %}
+            </td>
+            <td>
+                {% if hotel.description %}
+                {{ hotel.description|truncatewords:20 }}
+                {% else %}
+                <span style="color: #999;">Нет описания</span>
+                {% endif %}
+            </td>
+            <td><strong style="color: #007bff; font-size: 1.1em;">{{ hotel.price_per_day }} BYN</strong></td>
+            <td><a href="{% url 'core:hotel_detail' hotel.pk %}" style="background: #007bff; color: white; text-decoration: none; padding: 5px 10px;"> Подробнее</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <tbody>
+        <tr>
+            <td style="text-align: center; padding: 3rem; color: #666;">
+                <h3> Отели не найдены</h3>
+                <p>В данной стране пока нет доступных отелей</p>
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<hr>
+
+<!-- Call to Action -->
+<h2> Хотите посетить {{ country.name }}?</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f5f5f5">
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="text-align: center;">
+                <p><strong>Забронируйте тур прямо сейчас!</strong></p>
+                <a href="{% url 'core:tour_list' %}?country={{ country.id }}" style="background: #28a745; color: white; text-decoration: none; padding: 15px 30px; font-size: 1.1em; display: inline-block;"> Найти тур</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+<p><small>Последнее обновление: {% now "d.m.Y H:i" %}</small></p>
+{% endblock %} 

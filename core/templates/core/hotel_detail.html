@@ -1,0 +1,265 @@
+{% extends 'core/base.html' %}
+{% load core_extras %}
+
+{% block title %}{{ hotel.name }} - TravelDream{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
+{% block content %}
+<h1> {{ hotel.name }}</h1>
+<p><a href="{% url 'core:home' %}"> Главная</a> › <a href="{% url 'core:hotel_list' %}"> Отели</a> › {{ hotel.name }}</p>
+
+<!-- Hotel Image and Basic Info -->
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th colspan="2"> Информация об отеле</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Изображение</strong></td>
+            <td>
+                {% if hotel.image %}
+                <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}" style="max-width: 300px; height: auto;">
+                {% else %}
+                <div style="width: 300px; height: 200px; background: #f8f9fa; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #ccc;"></div>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Название</strong></td>
+            <td><strong>{{ hotel.name }}</strong></td>
+        </tr>
+        <tr>
+            <td><strong>Звездность</strong></td>
+            <td>
+                {% for i in "12345"|make_list %}
+                    {% if forloop.counter <= hotel.stars %}
+                        <span style="color: #ffc107;"></span>
+                    {% else %}
+                        <span style="color: #ddd;"></span>
+                    {% endif %}
+                {% endfor %}
+            </td>
+        </tr>
+        <tr>
+            <td><strong>Описание</strong></td>
+            <td>{{ hotel.description }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Amenities -->
+<h2> Удобства отеля</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Удобства</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>{{ hotel.amenities|linebreaks }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Available Tours -->
+<h2> Доступные туры</h2>
+{% if hotel.tourpackage_set.all %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Продолжительность</th>
+            <th>Даты</th>
+            <th>Цена</th>
+            <th>Места</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for tour in hotel.tourpackage_set.all %}
+        <tr>
+            <td><strong> {{ tour.duration_weeks }} {% if tour.duration_weeks == 1 %}неделя{% else %}недели{% endif %}</strong></td>
+            <td>
+                 Отправление: {{ tour.departure_date|date:"d.m.Y" }}<br>
+                 Возвращение: {{ tour.return_date|date:"d.m.Y" }}
+            </td>
+            <td><strong style="color: #007bff; font-size: 1.1em;">{{ tour.total_price }} руб.</strong></td>
+            <td> Осталось мест: {{ tour.max_participants|add:"-tour.current_participants" }}</td>
+            <td>
+                {% if tour.is_available %}
+                    <form method="post" action="{% url 'core:basket_add' tour.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" style="background: #007bff; color: white; border: none; padding: 5px 10px; cursor: pointer;"> В корзину</button>
+                    </form>
+                {% else %}
+                    <button style="background: #6c757d; color: white; border: none; padding: 5px 10px; cursor: not-allowed;" disabled> Нет мест</button>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <tbody>
+        <tr>
+            <td style="text-align: center; padding: 2rem; color: #666;">
+                <h3> На данный момент нет доступных туров в этот отель.</h3>
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<hr>
+
+<!-- Reviews -->
+<h2> Отзывы</h2>
+{% if user.is_authenticated %}
+<h3>Оставьте свой отзыв</h3>
+<form method="post" action="{% url 'core:add_review' %}">
+    {% csrf_token %}
+    <input type="hidden" name="hotel" value="{{ hotel.id }}">
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr bgcolor="#f0f0f0">
+                <th colspan="2"> Форма отзыва</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Текст отзыва</strong></td>
+                <td>{{ review_form.text }}</td>
+            </tr>
+            <tr>
+                <td><strong>Оценка</strong></td>
+                <td>{{ review_form.rating }}</td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center;">
+                    <button type="submit" style="background: #007bff; color: white; border: none; padding: 10px 20px; cursor: pointer;">Отправить отзыв</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</form>
+<hr>
+{% endif %}
+
+{% if reviews %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th>Автор</th>
+            <th>Оценка</th>
+            <th>Дата</th>
+            <th>Отзыв</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for review in reviews %}
+        <tr>
+            <td>
+                {% if review.author.image %}
+                <img src="{{ review.author.image.url }}" alt="{{ review.get_author_name }}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                {% else %}
+                <div style="width: 40px; height: 40px; border-radius: 50%; background: #6c757d; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem;"></div>
+                {% endif %}
+                <br><strong>{{ review.get_author_name }}</strong>
+            </td>
+            <td><span style="color: #ffc107; font-size: 1.1rem;">{{ review.get_rating_display }}</span></td>
+            <td>{{ review.created_at|date:"d.m.Y" }}</td>
+            <td>{{ review.text }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <tbody>
+        <tr>
+            <td style="text-align: center; padding: 2rem; color: #666;">
+                <p>Пока нет отзывов об этом отеле.</p>
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<hr>
+
+<!-- Country Information -->
+<h2> Информация о стране</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th colspan="2">{{ hotel.country.name }}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Описание</strong></td>
+            <td>{{ hotel.country.description }}</td>
+        </tr>
+        <tr>
+            <td><strong>Климат</strong></td>
+            <td>
+                 <strong>Зимой:</strong> {{ hotel.country.winter_climate }}<br>
+                 <strong>Летом:</strong> {{ hotel.country.summer_climate }}
+            </td>
+        </tr>
+        {% if hotel.country.weather_data %}
+        <tr>
+            <td><strong>Текущая погода</strong></td>
+            <td>
+                {% with weather=hotel.country.get_current_weather %}
+                <img src="http://openweathermap.org/img/w/{{ weather.icon }}.png" alt="Weather icon">
+                <strong style="font-size: 1.2em;">{{ weather.temp }}°C</strong><br>
+                {{ weather.description|capfirst }}<br>
+                 Ощущается как: {{ weather.feels_like }}°C<br>
+                 Влажность: {{ weather.humidity }}%<br>
+                 Ветер: {{ weather.wind_speed }} м/с<br>
+                <small> Обновлено: {{ weather.last_updated|date:"d.m.Y H:i" }}</small>
+                {% endwith %}
+            </td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+<hr>
+
+<!-- Contact Information -->
+<h2> Контакты</h2>
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <thead>
+        <tr bgcolor="#f0f0f0">
+            <th colspan="2">Контактная информация</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Телефон</strong></td>
+            <td> +7 (XXX) XXX-XX-XX</td>
+        </tr>
+        <tr>
+            <td><strong>Email</strong></td>
+            <td> info@traveldream.com</td>
+        </tr>
+        <tr>
+            <td><strong>Адрес</strong></td>
+            <td> г. Минск, ул. Туристическая, д. 15</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr>
+<p><small>Последнее обновление: {% now "d.m.Y H:i" %}</small></p>
+{% endblock %} 

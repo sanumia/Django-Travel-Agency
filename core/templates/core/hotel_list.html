@@ -1,0 +1,108 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Отели | TravelDream{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
+{% block content %}
+<h1> Каталог отелей</h1>
+<p>Найдите идеальный отель для вашего отдыха</p>
+
+<!-- Search and Filter Section -->
+<form method="get">
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+        <thead>
+            <tr bgcolor="#f0f0f0">
+                <th colspan="2"> Поиск и фильтры</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Поиск</strong></td>
+                <td><input type="text" name="search" value="{{ current_filters.search }}" placeholder="Название отеля..." style="width: 100%; padding: 8px;"></td>
+            </tr>
+            <tr>
+                <td><strong>Страна</strong></td>
+                <td>
+                    <select name="country" style="width: 100%; padding: 8px;">
+                        <option value="">Все страны</option>
+                        {% for country in countries %}
+                        <option value="{{ country.id }}" {% if current_filters.country|stringformat:"s" == country.id|stringformat:"s" %}selected{% endif %}>
+                            {{ country.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Звездность</strong></td>
+                <td>
+                    <select name="stars" style="width: 100%; padding: 8px;">
+                        <option value="">Любая</option>
+                        {% for star in "12345"|make_list %}
+                        <option value="{{ star }}" {% if current_filters.stars == star %}selected{% endif %}>
+                            {{ star }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Сортировка</strong></td>
+                <td>
+                    <select name="sort" style="width: 100%; padding: 8px;">
+                        <option value="name" {% if current_filters.sort == 'name' %}selected{% endif %}>По названию</option>
+                        <option value="price_asc" {% if current_filters.sort == 'price_asc' %}selected{% endif %}>Цена ↑</option>
+                        <option value="price_desc" {% if current_filters.sort == 'price_desc' %}selected{% endif %}>Цена ↓</option>
+                        <option value="stars" {% if current_filters.sort == 'stars' %}selected{% endif %}>По звездам</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center;">
+                    <button type="submit" style="background: #007bff; color: white; border: none; padding: 10px 20px; margin-right: 10px; cursor: pointer;"> Найти отели</button>
+                    <a href="{% url 'core:hotel_list' %}" style="background: #6c757d; color: white; text-decoration: none; padding: 10px 20px;"> Сбросить</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</form>
+
+<hr>
+
+<!-- Hotels Grid -->
+<h2> Найденные отели</h2>
+{% if hotels %}
+<div class="catalog-grid">
+    {% for hotel in hotels %}
+    <article class="card">
+        {% if hotel.image %}
+        <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}">
+        {% else %}
+        <img src="{% static 'images/default-hotel.jpg' %}" alt="Default hotel image">
+        {% endif %}
+        <h3>{{ hotel.name }}</h3>
+        <div class="caps" style="color:#64748b;">{{ hotel.country.name }}</div>
+        <p class="narrow lead">{{ hotel.description|truncatewords:30 }}</p>
+        <p><strong style="color: var(--accent);">{{ hotel.price_per_day }} BYN</strong></p>
+        <a class="btn" href="{% url 'core:hotel_detail' hotel.pk %}">Подробнее</a>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<table border="1" cellpadding="8" cellspacing="0" width="100%">
+    <tbody>
+        <tr>
+            <td style="text-align: center; padding: 3rem; color: #666;">
+                <h3> Отели не найдены</h3>
+                <p>Попробуйте изменить параметры поиска</p>
+            </td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<hr>
+<p><small>Последнее обновление: {% now "d.m.Y H:i" %}</small></p>
+{% endblock %} 
